@@ -1,6 +1,6 @@
 # App_Office_Health (Office Health v2.0) — instrukcje dla Claude Code
 
-PWA (React 19 + TypeScript + Vite 6 + Tailwind 4) z linii „Zdrowie biurowe” marki Wszystkokolwiek.
+PWA (React 19 + TypeScript 7 + Vite 8 + Tailwind 4) z linii „Zdrowie biurowe” marki Wszystkokolwiek.
 Hosting: Vercel. Pakowanie do Google Play jako TWA. Logowanie i synchronizacja: Firebase (Auth + Firestore),
 dane wrażliwe tylko lokalnie. Bliźniak aplikacji Zdrowie-IT — rozwiązania przenoś między nimi świadomie.
 Szczegóły: `Office_Health- dokumentacja_techniczna.md`, `Office_Health_Opis_dzialania.md`.
