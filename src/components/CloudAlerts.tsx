@@ -218,7 +218,7 @@ export default function CloudAlerts() {
           href="/prywatnosc.html"
           target="_blank"
           rel="noopener"
-          className="hover:text-slate-300 underline"
+          className="inline-flex items-center min-h-11 px-2 hover:text-slate-300 underline"
         >
           Polityka prywatności
         </a>
@@ -227,7 +227,7 @@ export default function CloudAlerts() {
           href="/usuniecie-konta.html"
           target="_blank"
           rel="noopener"
-          className="hover:text-slate-300 underline"
+          className="inline-flex items-center min-h-11 px-2 hover:text-slate-300 underline"
         >
           Usunięcie konta
         </a>
