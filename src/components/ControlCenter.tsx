@@ -11,12 +11,13 @@ import { maZgode } from '../lib/zgoda';
 const KOMUNIKAT_PO_WPISIE =
   'Wpis zapisany. Aplikacja służy wyłącznie do prowadzenia własnego dziennika i nie ocenia stanu zdrowia. Jeśli wyniki budzą Twój niepokój lub źle się czujesz, skonsultuj się z lekarzem.';
 
+// Wskazówki bez rozpoznań (granica MDR): aplikacja nie wskazuje przyczyny objawu.
 const SYMPTOMS_MAP: Record<string, string> = {
   'Mgła mózgowa': 'Uzupełnij witaminy B9/B12 (wątróbka, jaja, szpinak). Zadbaj o mikrodawkę kofeiny z l-teaniną (Matcha).',
-  'Skurcze mięśni': 'Niedobór elektrolitów. Zalecany izotonik domowy lub dodatkowy magnez (cytrynian/glicynian) z wodą.',
-  'Wypadanie włosów / sucha skóra': 'Możliwy spadek kwasów Omega-3 lub biotyny. Trzymaj olej lniany i ryby w diecie.',
-  'Spadek popołudniowy (zjazd energetyczny)': 'Zaburzony rytm kortyzolu. Wstań i zrób 5-minutowy spacer lub wypij Szot z Zakwasu.',
-  'Bóle pleców/karku': 'Napięcie powięziowe. Aktywuj przypomnienie o Mikro-przerwach co 60 min na krążenia ramion i miednicy.'
+  'Skurcze mięśni': 'Zalecany izotonik domowy lub dodatkowy magnez (cytrynian/glicynian) z wodą.',
+  'Wypadanie włosów / sucha skóra': 'Trzymaj olej lniany i ryby w diecie.',
+  'Spadek popołudniowy (zjazd energetyczny)': 'Wstań i zrób 5-minutowy spacer lub wypij Szot z Zakwasu.',
+  'Bóle pleców/karku': 'Aktywuj przypomnienie o Mikro-przerwach co 60 min na krążenia ramion i miednicy.'
 };
 
 export default function ControlCenter() {
