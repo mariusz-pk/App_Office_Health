@@ -4,11 +4,12 @@ import { useLocalHydrationTarget } from '../hooks/useLocalHydrationTarget';
 import { useLocalCollection } from '../hooks/useLocalData';
 import { DRINKS_CATALOG } from '../data';
 import { HydrationLog } from '../types';
+import { maZgode } from '../lib/zgoda';
 
 export default function WellnessCafe() {
   const [openAccordion, setOpenAccordion] = useState<number | null>(null);
   const [target, setTarget] = useLocalHydrationTarget();
-  const { data: history, addOrUpdateDoc } = useLocalCollection<HydrationLog>('hydrationLogs');
+  const { data: history, addOrUpdateDoc } = useLocalCollection<HydrationLog>('hydrationLogs', true);
   
   // Timer State
   const [activeTimer, setActiveTimer] = useState<{ id: number, remaining: number } | null>(null);
@@ -20,6 +21,7 @@ export default function WellnessCafe() {
   const percentage = Math.min(100, Math.round((currentAmount / target) * 100)) || 0;
 
   const addWater = (amount: number) => {
+    if (!maZgode()) return; // wpis nawodnienia = dane o zdrowiu (art. 9 RODO)
     const now = new Date();
     const logId = Date.now().toString();
     const newLog: HydrationLog = {

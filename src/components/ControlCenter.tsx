@@ -3,6 +3,9 @@ import { Heart, Activity, Square, CheckSquare, Clock, AlertTriangle, CheckCircle
 import { useLocalCollection } from '../hooks/useLocalData';
 import { HealthLog } from '../types';
 import { MedicalDisclaimer } from './MedicalDisclaimer';
+import { BanerBrakuZgody } from './ZgodaDaneZdrowia';
+import { useZgoda } from '../hooks/useZgoda';
+import { maZgode } from '../lib/zgoda';
 
 const SYMPTOMS_MAP: Record<string, string> = {
   'Mgła mózgowa': 'Uzupełnij witaminy B9/B12 (wątróbka, jaja, szpinak). Zadbaj o mikrodawkę kofeiny z l-teaniną (Matcha).',
@@ -14,16 +17,19 @@ const SYMPTOMS_MAP: Record<string, string> = {
 
 export default function ControlCenter() {
   // Pomiary zdrowia (tętno, saturacja, objawy) zostają WYŁĄCZNIE lokalnie — nie trafiają do chmury.
-  const { data: logs, addOrUpdateDoc } = useLocalCollection<HealthLog>('healthLogs');
+  const { data: logs, addOrUpdateDoc } = useLocalCollection<HealthLog>('healthLogs', true);
   const [rhr, setRhr] = useState('');
   const [spo2, setSpo2] = useState('');
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [alertState, setAlertState] = useState<{ type: 'ok' | 'warning' | 'error', msg: string } | null>(null);
+  // Bez zgody na dane o zdrowiu (art. 9 RODO) formularz jest wyłączony.
+  const { maZgode: zgodaUdzielona } = useZgoda();
 
   // sort logs internally for display
   const sortedLogs = [...logs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const handleSave = () => {
+    if (!maZgode()) return;
     const rhVal = parseInt(rhr);
     const spVal = parseInt(spo2);
 
@@ -60,6 +66,7 @@ export default function ControlCenter() {
   };
 
   const toggleSymptom = (sym: string) => {
+    if (!zgodaUdzielona) return;
     setSelectedSymptoms(prev => 
       prev.includes(sym) ? prev.filter(s => s !== sym) : [...prev, sym]
     );
@@ -76,6 +83,8 @@ export default function ControlCenter() {
         </div>
 
         <MedicalDisclaimer className="mb-5" />
+
+        {!zgodaUdzielona && <div className="mb-5"><BanerBrakuZgody /></div>}
 
         {alertState && (
           <div className={`mb-5 p-4 rounded-xl flex items-start gap-3 border ${
@@ -95,6 +104,7 @@ export default function ControlCenter() {
             <label className="block text-[11px] text-slate-400 font-medium mb-1.5 ml-1">Tętno spocz. (BPM)</label>
             <input 
               type="number" 
+              disabled={!zgodaUdzielona}
               value={rhr}
               onChange={(e) => setRhr(e.target.value)}
               placeholder="np. 62" 
@@ -105,6 +115,7 @@ export default function ControlCenter() {
             <label className="block text-[11px] text-slate-400 font-medium mb-1.5 ml-1">Saturacja SpO₂ (%)</label>
             <input 
               type="number" 
+              disabled={!zgodaUdzielona}
               value={spo2}
               onChange={(e) => setSpo2(e.target.value)}
               placeholder="np. 98" 
@@ -113,7 +124,7 @@ export default function ControlCenter() {
           </div>
         </div>
         
-        <button onClick={handleSave} className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+        <button onClick={handleSave} disabled={!zgodaUdzielona} className="w-full disabled:opacity-50 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-[0_0_15px_rgba(16,185,129,0.2)]">
           <Activity className="w-5 h-5" />
           Zapisz Autodiagnozę
         </button>

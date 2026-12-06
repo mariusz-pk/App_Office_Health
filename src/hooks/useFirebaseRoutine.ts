@@ -4,9 +4,14 @@ import { db } from '../firebase';
 import { useAuth } from '../components/AuthProvider';
 import { handleFirestoreError, OperationType } from '../firebaseErrors';
 import { RoutineHistory, DailyRoutineLog } from '../types';
+import { maZgode } from '../lib/zgoda';
+import { useZgoda } from './useZgoda';
 
 export function useFirebaseRoutine() {
   const { user } = useAuth();
+  // Zgoda na dane o zdrowiu (art. 9 RODO). Bez niej nie subskrybujemy chmury i nic nie zapisujemy,
+  // także po zalogowaniu: samo logowanie kontem Google nie jest zgodą.
+  const { maZgode: zgoda } = useZgoda();
   
   // Local fallback
   const getLocal = (): RoutineHistory => {
@@ -21,7 +26,7 @@ export function useFirebaseRoutine() {
   const [history, setHistoryState] = useState<RoutineHistory>(getLocal());
   
   useEffect(() => {
-    if (!user) {
+    if (!user || !zgoda) {
       setHistoryState(getLocal());
       return;
     }
@@ -38,9 +43,10 @@ export function useFirebaseRoutine() {
     }, (error) => handleFirestoreError(error, OperationType.LIST, path));
     
     return () => unsubscribe();
-  }, [user]);
+  }, [user, zgoda]);
 
   const setHistory = (updater: RoutineHistory | ((prev: RoutineHistory) => RoutineHistory)) => {
+    if (!maZgode()) return;
     const newState = typeof updater === 'function' ? updater(history) : updater;
     
     // Always store to local

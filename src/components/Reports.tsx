@@ -9,7 +9,7 @@ import { HABITS_LIST, habitPoints } from '../data';
 export default function Reports() {
   const [history] = useFirebaseRoutine();
   const [hydrationTarget] = useLocalHydrationTarget();
-  const { data: hydrationLogs } = useLocalCollection<HydrationLog>('hydrationLogs');
+  const { data: hydrationLogs } = useLocalCollection<HydrationLog>('hydrationLogs', true);
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
   const stats = useMemo(() => {
