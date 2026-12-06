@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { Heart, Activity, Square, CheckSquare, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Heart, Activity, Square, CheckSquare, Clock, AlertTriangle, Info } from 'lucide-react';
 import { useLocalCollection } from '../hooks/useLocalData';
 import { HealthLog } from '../types';
 import { MedicalDisclaimer } from './MedicalDisclaimer';
 import { BanerBrakuZgody } from './ZgodaDaneZdrowia';
 import { useZgoda } from '../hooks/useZgoda';
 import { maZgode } from '../lib/zgoda';
+
+// Po każdym wpisie ten sam komunikat, bez względu na wartości — aplikacja nie ocenia stanu zdrowia.
+const KOMUNIKAT_PO_WPISIE =
+  'Wpis zapisany. Aplikacja służy wyłącznie do prowadzenia własnego dziennika i nie ocenia stanu zdrowia. Jeśli wyniki budzą Twój niepokój lub źle się czujesz, skonsultuj się z lekarzem.';
 
 const SYMPTOMS_MAP: Record<string, string> = {
   'Mgła mózgowa': 'Uzupełnij witaminy B9/B12 (wątróbka, jaja, szpinak). Zadbaj o mikrodawkę kofeiny z l-teaniną (Matcha).',
@@ -21,7 +25,7 @@ export default function ControlCenter() {
   const [rhr, setRhr] = useState('');
   const [spo2, setSpo2] = useState('');
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
-  const [alertState, setAlertState] = useState<{ type: 'ok' | 'warning' | 'error', msg: string } | null>(null);
+  const [alertState, setAlertState] = useState<{ type: 'info' | 'warning', msg: string } | null>(null);
   // Bez zgody na dane o zdrowiu (art. 9 RODO) formularz jest wyłączony.
   const { maZgode: zgodaUdzielona } = useZgoda();
 
@@ -39,14 +43,8 @@ export default function ControlCenter() {
       return;
     }
 
-    // Determine alert
-    if (rhVal > 80) {
-      setAlertState({ type: 'error', msg: "Wysoki poziom stresu lub zmęczenia. Zrób przerwę na oddech 4-7-8." });
-    } else if (spVal > 0 && spVal < 95) {
-      setAlertState({ type: 'warning', msg: "Niskie natlenienie komórkowe. Przewietrz pokój lub wyjdź na krótki spacer." });
-    } else if (rhVal >= 40 && rhVal <= 80) {
-      setAlertState({ type: 'ok', msg: "Parametry w normie. Stabilna wydajność." });
-    }
+    // Jeden neutralny komunikat bez względu na wartości (granica MDR: aplikacja nie ocenia pomiarów).
+    setAlertState({ type: 'info', msg: KOMUNIKAT_PO_WPISIE });
 
     const logId = Date.now().toString();
     const newLog = {
@@ -79,7 +77,7 @@ export default function ControlCenter() {
       
       <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-lg shadow-slate-900/50">
         <div className="flex items-center gap-2 text-[10px] text-amber-500 tracking-wider uppercase font-semibold mb-5">
-          <Heart className="w-3.5 h-3.5" /> Autodiagnoza poranna
+          <Heart className="w-3.5 h-3.5" /> Pomiar poranny
         </div>
 
         <MedicalDisclaimer className="mb-5" />
@@ -87,14 +85,11 @@ export default function ControlCenter() {
         {!zgodaUdzielona && <div className="mb-5"><BanerBrakuZgody /></div>}
 
         {alertState && (
-          <div className={`mb-5 p-4 rounded-xl flex items-start gap-3 border ${
-            alertState.type === 'error' ? 'bg-rose-500/10 border-rose-500/20 text-rose-400' :
+          <div role="status" className={`mb-5 p-4 rounded-xl flex items-start gap-3 border ${
             alertState.type === 'warning' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' :
-            'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+            'bg-slate-900 border-slate-700 text-slate-200'
           }`}>
-            {alertState.type === 'error' ? <AlertTriangle className="w-5 h-5 shrink-0" /> : 
-             alertState.type === 'warning' ? <AlertTriangle className="w-5 h-5 shrink-0" /> : 
-             <CheckCircle className="w-5 h-5 shrink-0" />}
+            {alertState.type === 'warning' ? <AlertTriangle className="w-5 h-5 shrink-0" /> : <Info className="w-5 h-5 shrink-0 text-emerald-400" />}
             <span className="text-sm font-medium">{alertState.msg}</span>
           </div>
         )}
@@ -126,7 +121,7 @@ export default function ControlCenter() {
         
         <button onClick={handleSave} disabled={!zgodaUdzielona} className="w-full disabled:opacity-50 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-[0_0_15px_rgba(16,185,129,0.2)]">
           <Activity className="w-5 h-5" />
-          Zapisz Autodiagnozę
+          Zapisz wpis
         </button>
       </div>
 
@@ -168,9 +163,6 @@ export default function ControlCenter() {
             {sortedLogs.map(log => {
               const d = new Date(log.date);
               const fmtDate = `${d.getDate()} ${d.toLocaleString('default', { month: 'short' })}, ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
-              
-              const isHighRhr = log.rhr > 80;
-              const isLowSpo2 = log.spo2 > 0 && log.spo2 < 95;
 
               return (
                 <div key={log.id} className="bg-slate-800 border border-slate-700 p-4 rounded-xl flex gap-4">
@@ -179,12 +171,12 @@ export default function ControlCenter() {
                     <div className="text-xs text-slate-400 mb-1.5">{fmtDate}</div>
                     <div className="flex gap-4 mb-2">
                       {log.rhr > 0 && (
-                        <span className={`text-[15px] font-bold ${isHighRhr ? 'text-rose-500' : 'text-emerald-500'}`}>
+                        <span className="text-[15px] font-bold text-white">
                           {log.rhr} <span className="text-xs font-medium text-slate-500">BPM</span>
                         </span>
                       )}
                       {log.spo2 > 0 && (
-                        <span className={`text-[15px] font-bold ${isLowSpo2 ? 'text-amber-500' : 'text-white'}`}>
+                        <span className="text-[15px] font-bold text-white">
                           {log.spo2}% <span className="text-xs font-medium text-slate-500">SpO₂</span>
                         </span>
                       )}
