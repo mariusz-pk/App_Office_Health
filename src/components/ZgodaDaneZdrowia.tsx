@@ -143,7 +143,7 @@ export function EkranZgody({ wymuszony, onZamknij }: { wymuszony: boolean; onZam
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>nawyki z zakładki Rutyna, poziom energii i jakość snu (1–10), kroki,</li>
-                <li>nawodnienie (Rutyna i Kafejka),</li>
+                <li>nawodnienie (zakładka Rutyna),</li>
                 <li>tętno spoczynkowe, saturacja i objawy z zakładki Kontrola.</li>
               </ul>
               <p>
@@ -157,7 +157,7 @@ export function EkranZgody({ wymuszony, onZamknij }: { wymuszony: boolean; onZam
               </p>
               <p>
                 <strong className="text-slate-100">Zgoda jest dobrowolna.</strong> Bez niej aplikacja działa dalej:
-                treści, poradniki i przypomnienia są dostępne, ale wpisy o zdrowiu nie będą zapisywane.
+                treści i poradniki są dostępne, ale wpisy o zdrowiu nie będą zapisywane.
                 Zgodę wycofasz w każdej chwili w zakładce Opcje — wtedy usuniesz wpisy albo zostawisz
                 je do wglądu. Wycofanie nie zmienia tego, co było zgodne z prawem przed wycofaniem.
               </p>
