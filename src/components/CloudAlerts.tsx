@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Share2, BellOff, Bell, Clock, Cloud, User } from 'lucide-react';
 
 import { useAuth } from './AuthProvider';
+import { UstawieniaZgody } from './ZgodaDaneZdrowia';
+import { useZgoda } from '../hooks/useZgoda';
 
 export default function CloudAlerts() {
   const { user, signIn, logOut } = useAuth();
@@ -10,6 +12,7 @@ export default function CloudAlerts() {
   const [notificationTime, setNotificationTime] = useState('17:00');
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
+  const { maZgode: zgodaUdzielona } = useZgoda();
 
   useEffect(() => {
     const savedEnabled = window.localStorage.getItem('corp_notificationsEnabled') === 'true';
@@ -143,6 +146,10 @@ export default function CloudAlerts() {
         </div>
       </section>
 
+      <section>
+        <UstawieniaZgody />
+      </section>
+
       {/* Cloud Sync */}
       <section>
         <div className="flex items-center gap-4 mb-4">
@@ -198,6 +205,7 @@ export default function CloudAlerts() {
               </button>
             </div>
 
+            {zgodaUdzielona ? (
             <div className="bg-[#022c22]/40 border border-[#064e3b] rounded-xl p-5 flex items-start gap-4 shadow-lg shadow-slate-950/30">
               <Cloud className="w-[22px] h-[22px] text-emerald-400 shrink-0 mt-0.5" />
               <div className="flex flex-col text-left">
@@ -207,6 +215,12 @@ export default function CloudAlerts() {
                 </span>
               </div>
             </div>
+            ) : (
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-5 text-[13px] text-amber-100 leading-[1.6]">
+              Jesteś zalogowany, ale bez zgody na dane o zdrowiu nie synchronizujemy zakładki Rutyna z chmurą.
+              Samo logowanie nie jest zgodą — wyrazisz ją w sekcji „Dane o zdrowiu” powyżej.
+            </div>
+            )}
           </div>
         )}
       </section>
