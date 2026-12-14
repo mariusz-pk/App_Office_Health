@@ -35,7 +35,14 @@ export const signIn = async () => {
     }
   }
 };
-export const logOut = () => signOut(auth);
+export const logOut = async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    console.error("Logout error:", error);
+    alert("Nie udało się wylogować. Zamknij pozostałe karty z aplikacją i spróbuj ponownie.");
+  }
+};
 
 // Provide auth state listener
 export function observeAuthState(callback: (user: any) => void) {
