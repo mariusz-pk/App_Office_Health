@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { maZgode } from '../lib/zgoda';
 
 // Lokalne hooki danych (localStorage) — dane NIE trafiają do Firestore. Spójnie z wariantem IT:
 // do chmury synchronizuje się wyłącznie dzienna rutyna (useFirebaseRoutine), a pomiary z modułu
 // Kontrola, nawodnienie i lista zakupów zostają na urządzeniu.
 
 // Kolekcja dokumentów (odpowiednik dawnego useFirebaseCollection, ale bez chmury).
-export function useLocalCollection<T extends { id?: string }>(collectionName: string) {
+// `wymagaZgody` — kolekcja z wpisami o zdrowiu: bez zgody (art. 9 RODO) nowe wpisy nie są zapisywane.
+export function useLocalCollection<T extends { id?: string }>(collectionName: string, wymagaZgody = false) {
   const key = `corp_${collectionName}`;
 
   const getLocal = (): T[] => {
@@ -29,6 +31,7 @@ export function useLocalCollection<T extends { id?: string }>(collectionName: st
   };
 
   const addOrUpdateDoc = (id: string, value: any) => {
+    if (wymagaZgody && !maZgode()) return;
     const next = [...data];
     const index = next.findIndex(item => item.id === id);
     if (index >= 0) next[index] = { ...value, id };

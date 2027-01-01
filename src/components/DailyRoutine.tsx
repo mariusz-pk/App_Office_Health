@@ -5,6 +5,8 @@ import { useLocalHydrationTarget } from '../hooks/useLocalHydrationTarget';
 import { useLocalCollection } from '../hooks/useLocalData';
 import { RoutineHistory, HydrationLog } from '../types';
 import { HABITS_LIST, HABIT_HINTS, habitPoints } from '../data';
+import { BanerBrakuZgody } from './ZgodaDaneZdrowia';
+import { useZgoda } from '../hooks/useZgoda';
 
 const HABIT_ICONS: Record<string, React.ElementType> = {
   "Poranny Izotonik": Droplet,
@@ -18,10 +20,11 @@ const HABIT_ICONS: Record<string, React.ElementType> = {
 
 export default function DailyRoutine() {
   const [history, setHistory] = useFirebaseRoutine();
+  const { maZgode: zgodaUdzielona } = useZgoda();
   const [currentDateStr, setCurrentDateStr] = useState('');
   
   const [target, setTarget] = useLocalHydrationTarget();
-  const { data: hydrationLogsData, addOrUpdateDoc: addHydrationDoc } = useLocalCollection<HydrationLog>('hydrationLogs');
+  const { data: hydrationLogsData, addOrUpdateDoc: addHydrationDoc } = useLocalCollection<HydrationLog>('hydrationLogs', true);
   const [isEditingTarget, setIsEditingTarget] = useState(false);
   const [tempTarget, setTempTarget] = useState('');
   const [showStepSaveMsg, setShowStepSaveMsg] = useState(false);
@@ -60,6 +63,8 @@ export default function DailyRoutine() {
   };
 
   const isToday = currentDateStr === todayStr;
+  // Wpisy o zdrowiu zapisujemy tylko dziś i tylko za zgodą (art. 9 RODO).
+  const mozeZapisac = isToday && zgodaUdzielona;
   const isEarliest = currentDateStr <= earliestDate;
   const currentData = history[currentDateStr] || { checkedHabits: [], energyLevel: 5, sleepQuality: 5 };
 
@@ -68,7 +73,7 @@ export default function DailyRoutine() {
   const percentage = Math.round((currentAmount / target) * 100) || 0;
 
   const addWater = (amount: number) => {
-    if (!currentDateStr) return;
+    if (!currentDateStr || !mozeZapisac) return;
     const now = new Date();
     const logId = Date.now().toString();
     const newLog: HydrationLog = {
@@ -93,7 +98,7 @@ export default function DailyRoutine() {
   };
 
   const handleHabitToggle = (habit: string) => {
-    if (!isToday) return;
+    if (!mozeZapisac) return;
     setHistory(prev => {
       const dayData = prev[currentDateStr] || { checkedHabits: [], energyLevel: 5, sleepQuality: 5 };
       const checked = dayData.checkedHabits.includes(habit);
@@ -108,7 +113,7 @@ export default function DailyRoutine() {
   };
 
   const handleSliderChange = (type: 'energy' | 'sleep', value: number) => {
-    if (!isToday) return;
+    if (!mozeZapisac) return;
     setHistory(prev => {
       const dayData = prev[currentDateStr] || { checkedHabits: [], energyLevel: 5, sleepQuality: 5 };
       return {
@@ -123,7 +128,7 @@ export default function DailyRoutine() {
   };
 
   const handleStepCountChange = (val: string) => {
-    if (!isToday) return;
+    if (!mozeZapisac) return;
     setHistory(prev => {
       const dayData = prev[currentDateStr] || { checkedHabits: [], energyLevel: 5, sleepQuality: 5 };
       return {
@@ -150,6 +155,7 @@ export default function DailyRoutine() {
 
   return (
     <div className="space-y-6 pb-24 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      {!zgodaUdzielona && <BanerBrakuZgody />}
       <div className="flex items-center justify-between text-sm">
         <button onClick={() => changeDate(-1)} disabled={isEarliest} className={`p-2.5 rounded-xl border transition-colors ${isEarliest ? 'bg-slate-800/50 border-slate-800 opacity-50 cursor-not-allowed' : 'bg-slate-800 border-slate-700 hover:bg-slate-700'}`}>
           <ChevronLeft className="w-4 h-4 text-slate-400" />
@@ -196,7 +202,7 @@ export default function DailyRoutine() {
               <div 
                 key={habit} 
                 onClick={() => handleHabitToggle(habit)}
-                className={`flex items-center gap-3.5 border p-3 rounded-xl transition-all duration-200 ${!isToday ? 'opacity-80 cursor-default' : 'cursor-pointer hover:border-slate-500'} ${isChecked ? 'bg-slate-800 border-slate-700' : 'bg-slate-800/50 border-slate-700/50'}`}
+                className={`flex items-center gap-3.5 border p-3 rounded-xl transition-all duration-200 ${!mozeZapisac ? 'opacity-80 cursor-default' : 'cursor-pointer hover:border-slate-500'} ${isChecked ? 'bg-slate-800 border-slate-700' : 'bg-slate-800/50 border-slate-700/50'}`}
               >
                 <div className={`w-[38px] h-[38px] shrink-0 rounded-[10px] flex items-center justify-center transition-colors ${isChecked ? 'bg-emerald-500/10' : 'bg-slate-700/50'}`}>
                   <Icon className={`w-5 h-5 ${isChecked ? 'text-emerald-500' : 'text-slate-500'}`} />
@@ -213,12 +219,12 @@ export default function DailyRoutine() {
                         placeholder="kroki"
                         value={currentData.stepCount !== undefined && currentData.stepCount !== null ? currentData.stepCount : '5000'}
                         onChange={(e) => handleStepCountChange(e.target.value)}
-                        disabled={!isToday}
+                        disabled={!mozeZapisac}
                         className="w-24 bg-slate-900 border border-slate-700/50 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-blue-500 disabled:opacity-50 h-7 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                       <button
                         onClick={handleSaveSteps}
-                        disabled={!isToday}
+                        disabled={!mozeZapisac}
                         className="bg-blue-500 hover:bg-blue-600 text-white rounded-lg p-1.5 transition-colors disabled:opacity-50 flex items-center justify-center shrink-0"
                         title="Zapisz"
                       >
@@ -291,7 +297,7 @@ export default function DailyRoutine() {
         </div>
 
         <div className="flex gap-3">
-          <button onClick={() => addWater(250)} disabled={!isToday} className={`w-full font-semibold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors ${!isToday ? 'bg-blue-500/50 text-white/50 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white shadow-[0_0_15px_rgba(59,130,246,0.2)]'}`}>
+          <button onClick={() => addWater(250)} disabled={!mozeZapisac} className={`w-full font-semibold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors ${!mozeZapisac ? 'bg-blue-500/50 text-white/50 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white shadow-[0_0_15px_rgba(59,130,246,0.2)]'}`}>
             <Plus className="w-5 h-5" /> 250 ml
           </button>
         </div>
@@ -329,8 +335,8 @@ export default function DailyRoutine() {
               type="range" min="1" max="10" 
               value={currentData.energyLevel} 
               onChange={(e) => handleSliderChange('energy', parseInt(e.target.value))}
-              disabled={!isToday}
-              className={`w-full accent-amber-400 ${!isToday ? 'opacity-50' : ''}`} 
+              disabled={!mozeZapisac}
+              className={`w-full accent-amber-400 ${!mozeZapisac ? 'opacity-50' : ''}`} 
             />
           </div>
           
@@ -346,8 +352,8 @@ export default function DailyRoutine() {
               type="range" min="1" max="10" 
               value={currentData.sleepQuality}
               onChange={(e) => handleSliderChange('sleep', parseInt(e.target.value))}
-              disabled={!isToday}
-              className={`w-full accent-blue-400 ${!isToday ? 'opacity-50' : ''}`} 
+              disabled={!mozeZapisac}
+              className={`w-full accent-blue-400 ${!mozeZapisac ? 'opacity-50' : ''}`} 
             />
           </div>
         </div>

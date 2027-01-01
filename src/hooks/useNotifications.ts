@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { HABITS_LIST } from '../data';
+import { maZgode } from '../lib/zgoda';
 
 export function useNotifications() {
   const [showBigModal, setShowBigModal] = useState(false);
@@ -20,6 +21,8 @@ export function useNotifications() {
   const checkAndSendNotification = () => {
     const isEnabled = window.localStorage.getItem('corp_notificationsEnabled') === 'true';
     if (!isEnabled) return;
+    // Bez zgody na dane o zdrowiu Rutyny nie da się odhaczyć — nie przypominamy o niej.
+    if (!maZgode()) return;
 
     const timeStr = window.localStorage.getItem('corp_notificationTime') || '17:00';
     const [targetHour, targetMinute] = timeStr.split(':').map(Number);

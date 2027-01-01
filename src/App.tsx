@@ -8,6 +8,10 @@ import ControlCenter from './components/ControlCenter';
 import Reports from './components/Reports';
 import CloudAlerts from './components/CloudAlerts';
 import { ActivationGate } from './components/ActivationGate';
+import { EkranZgody } from './components/ZgodaDaneZdrowia';
+import { useZgoda } from './hooks/useZgoda';
+import { nasluchujOtwarciaEkranu } from './lib/zgoda';
+import { uruchomSynchronizacjeZgody } from './lib/zgodaChmura';
 import { useNotifications } from './hooks/useNotifications';
 import { useAccess } from './hooks/useAccess';
 
@@ -31,6 +35,13 @@ export default function App() {
   const { user } = useAuth();
   const { wymagaAktywacji, odswiez } = useAccess();
   const { showBigModal, dismissBigModal, missingCount } = useNotifications();
+  const { wymagaDecyzji: wymagaZgody } = useZgoda();
+  const [ekranZgodyOtwarty, setEkranZgodyOtwarty] = useState(false);
+
+  useEffect(() => nasluchujOtwarciaEkranu(() => setEkranZgodyOtwarty(true)), []);
+  // Decyzja o zgodzie trafia na konto w Firestore, a po odmowie / wycofaniu kopia danych
+  // o zdrowiu w chmurze jest kasowana — przy starcie, logowaniu i każdej zmianie decyzji.
+  useEffect(() => uruchomSynchronizacjeZgody(), []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -91,6 +102,12 @@ export default function App() {
 
   if (wymagaAktywacji) {
     return <ActivationGate onActivated={odswiez} />;
+  }
+
+  // Zgoda na dane o zdrowiu (art. 9 RODO): przed pierwszym wpisem, także dla obecnych
+  // użytkowników po aktualizacji i dla wszystkich po zmianie wersji treści zgody.
+  if (wymagaZgody || ekranZgodyOtwarty) {
+    return <EkranZgody wymuszony={wymagaZgody} onZamknij={() => setEkranZgodyOtwarty(false)} />;
   }
 
   return (
